@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Mensaje Especial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            animation: slideIn 0.8s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #e91e63;
+            margin-bottom: 20px;
+            animation: heartBeat 1.5s infinite;
+        }
+
+        .heart {
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        p {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .decorative-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .falling-heart {
+            position: absolute;
+            font-size: 2em;
+            animation: fall 4s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes heartBeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-text {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #e91e63;
+            border: 2px solid #e91e63;
+        }
+
+        .btn-secondary:hover {
+            background: #e91e63;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .music-player {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e91e63;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 15px;
+            outline: none;
+        }
+
+        .music-title {
+            color: #764ba2;
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+            height: 40px;
+            margin: 15px 0;
+        }
+
+        .bar {
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+            animation: pulse 0.6s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { height: 10px; }
+            50% { height: 25px; }
+        }
+
+        .bar:nth-child(1) { animation-delay: 0s; }
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #e91e63;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideInUp 0.5s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #e91e63;
+        }
+
+        .modal-title {
+            color: #e91e63;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .te-amooo {
+            font-size: 4em;
+            color: #e91e63;
+            font-weight: bold;
+            margin: 30px 0;
+            animation: pulse-text 1.5s infinite;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-text {
+            text-align: left;
+            color: #333;
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+
+        .modal-text p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .modal-signature {
+            margin-top: 30px;
+            text-align: right;
+            color: #764ba2;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .spotify-link {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .spotify-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .modal-audio {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            border: 2px solid #667eea;
+        }
+
+        .modal-audio audio {
+            width: 100%;
+        }
+
+        .modal-audio-title {
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 40px 25px;
+                margin: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            p {
+                font-size: 1.1em;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20% auto;
+                padding: 30px 20px;
+            }
+
+            .modal-title {
+                font-size: 1.5em;
+            }
+
+            .modal-text {
+                font-size: 0.9em;
+            }
+
+            .te-amooo {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorative-hearts" id="decorativeHearts"></div>
+
+    <div class="container">
+        <h1>
+            <span class="heart">❤️</span>
+            Te amo Yamileth
+            <span class="heart">❤️</span>
+        </h1>
+        <p>Este mensaje es solo para ti.</p>
+        <p style="font-size: 0.9em; color: #666; margin-top: 20px;">Con todo mi amor y admiración</p>
+
+        <div class="button-group">
+            <button class="btn-secondary" onclick="openMessage()">💌 Leer Mensaje</button>
+        </div>
+
+        <div class="music-player">
+            <div class="music-title">🎵 Dannylux - Perdido en Ti</div>
+            <div class="visualizer">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+            <audio id="audioPlayer" controls>
+                <source src="https://www.youtube.com/embed/perdido-en-ti-dannylux" type="audio/mpeg">
+                Tu navegador no soporta el elemento de audio.
+            </audio>
+            <p style="font-size: 0.85em; color: #999; margin-top: 10px;">
+                Si la música no reproduce, abre este enlace:<br>
+                <a href="https://open.spotify.com/album/6DXKFFQcoS3ovfQVzj26fg" target="_blank" style="color: #667eea; text-decoration: none;">
+                    🎧 Escuchar en Spotify
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal para el mensaje completo -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeMessage()">&times;</span>
+            
+            <div class="te-amooo">TE AMOOO 💕</div>
+
+            <div class="modal-audio">
+                <div class="modal-audio-title">🎵 Escucha esto mientras lees...</div>
+                <audio controls autoplay>
+                    <source src="https://www.youtube.com/embed/perdido-en-ti-dannylux" type="audio/mpeg">
+                    Tu navegador no soporta el elemento de audio.
+                </audio>
+            </div>
+
+            <div class="modal-text">
+                <p>Quería escribirte estas palabras porque a veces el corazón siente tanto que es difícil decirlo solo hablando. Desde que llegaste a mi vida, muchas cosas cambiaron para bien. Tu forma de ser, tu sonrisa y los momentos que compartimos hacen que cada día tenga algo especial.</p>
+
+                <p>Me gusta pensar que, aunque el mundo sea grande, tuve la suerte de encontrarte. Hay personas que llegan a tu vida y la hacen más bonita, y tú eres una de esas personas para mí. Cuando pienso en ti, siento calma, alegría y esa sensación bonita de saber que alguien importante está en mi vida.</p>
+
+                <p>Quiero que sepas que valoro cada momento contigo, cada risa, cada conversación y cada recuerdo que vamos creando. Ojalá podamos seguir llenando nuestra historia de momentos felices y seguir acompañándonos en lo bueno y en lo difícil.</p>
+
+                <p>Gracias por existir y por ser alguien tan especial.</p>
+
+                <div class="modal-signature">
+                    Con mucho cariño.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create falling hearts
+        function createFallingHearts() {
+            const container = document.getElementById('decorativeHearts');
+            const hearts = ['❤️', '💕', '💖', '💗', '💝'];
+
+            for (let i = 0; i < 10; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'falling-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        // Open message modal
+        function openMessage() {
+            document.getElementById('messageModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            // Auto-play music when modal opens
+            const audio = document.querySelector('#messageModal audio');
+            audio.play();
+        }
+
+        // Close message modal
+        function closeMessage() {
+            document.getElementById('messageModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            // Stop music when modal closes
+            const audio = document.querySelector('#messageModal audio');
+            audio.pause();
+            audio.currentTime = 0;
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('messageModal');
+            if (event.target == modal) {
+                closeMessage();
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', createFallingHearts);
+    </script>
+</body>
+</html>
